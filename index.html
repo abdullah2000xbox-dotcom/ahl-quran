@@ -1,669 +1,339 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>أهل القرآن — ألعاب ومسابقات الأطفال</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أهل القرآن — ألعاب ومسابقات</title>
   <style>
     :root {
-      --bg: #f6f3ec;
-      --surface: #fffdf9;
-      --ink: #1f2924;
-      --muted: #5c6b63;
-      --accent: #1b6b52;
-      --accent-soft: #e6f2ed;
-      --gold: #d99b1e;
-      --border: #e3ddd0;
-      --ok-bg: #e7f6ee;
-      --ok-ink: #15663d;
-      --err-bg: #fdecec;
-      --err-ink: #9c2424;
-      --radius: 20px;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-light: #16a34a;
+      --accent: #d97706;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok-bg: #dcfce7;
+      --bad-bg: #fee2e2;
     }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121715;
-        --surface: #1a221f;
-        --ink: #eef2ef;
-        --muted: #a6b5ad;
-        --accent: #39a682;
-        --accent-soft: #1d352d;
-        --gold: #f4be4a;
-        --border: #2a3631;
-        --ok-bg: #183526;
-        --ok-ink: #6ee7a8;
-        --err-bg: #3a1d20;
-        --err-ink: #fca5a5;
-      }
-    }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body {
       margin: 0;
-      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
     }
-
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
+    .app {
       width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 999;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      padding: 20px;
     }
-
-    .container {
-      width: min(860px, 92%);
-      margin: 0 auto;
-    }
-
     header {
-      position: sticky;
-      top: 0;
-      backdrop-filter: blur(10px);
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
       border-bottom: 1px solid var(--border);
-      z-index: 20;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
     }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font-weight: 800;
-      font-size: 1.2rem;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .hero {
-      padding: 30px 0 12px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.8rem, 4.2vw, 2.5rem);
-      line-height: 1.25;
-    }
-
-    .subtitle {
-      margin: 0 auto;
-      max-width: 560px;
-      color: var(--muted);
-      font-size: 1.02rem;
-    }
-
-    .game-card {
-      margin: 20px 0 42px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
-    }
-
-    .hud {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
+    .brand h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
     .stats {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
-
     .pill {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 5px 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--primary);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
       font-weight: 700;
+      font-size: 0.9rem;
     }
-
-    .pill.gold {
-      background: color-mix(in srgb, var(--gold) 18%, transparent);
-      color: var(--gold);
+    .pill.stars {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
     }
-
+    .player-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .player-bar input {
+      flex: 1;
+      min-width: 150px;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: #eef2f0; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-btn {
+      background: #f3f4f6;
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active {
+      background: var(--primary-light);
+      color: #fff;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
     .progress-wrap {
-      width: 100%;
       height: 10px;
-      background: var(--border);
+      background: #e5e7eb;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
-      transition: width 0.35s ease;
+      background: linear-gradient(90deg, var(--primary-light), var(--accent));
+      transition: width 0.3s ease;
     }
-
-    .category-tag {
+    .q-card {
+      background: #fcfdfc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .q-type {
       display: inline-block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
+      background: #ecfdf5;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
-
-    .question-text {
-      font-size: clamp(1.2rem, 3vw, 1.5rem);
-      font-weight: 800;
-      margin: 0 0 16px;
+    .q-text {
+      font-size: 1.2rem;
+      line-height: 1.7;
+      margin: 0 0 14px;
+      font-weight: 700;
     }
-
+    .verse-box {
+      background: #fffbeb;
+      border-right: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 1.15rem;
+      line-height: 1.9;
+    }
     .options {
       display: grid;
-      gap: 11px;
-      margin-bottom: 16px;
-    }
-
-    button {
-      font-family: inherit;
-      font-size: 1rem;
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
-    }
-
-    button:active { transform: scale(0.98); }
-
-    .option-btn {
-      width: 100%;
-      text-align: right;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 10px;
     }
-
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent);
+    .opt-btn {
+      text-align: right;
+      background: #fff;
+      border: 1.5px solid #d1d5db;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text);
     }
-
-    .option-btn.correct {
-      background: var(--ok-bg);
-      color: var(--ok-ink);
-      border-color: var(--ok-ink);
-      animation: pop 0.32s ease;
-    }
-
-    .option-btn.wrong {
-      background: var(--err-bg);
-      color: var(--err-ink);
-      border-color: var(--err-ink);
-      animation: shake 0.32s ease;
-    }
-
-    @keyframes pop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.025); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary-light); background: #f0fdf4; }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #16a34a; color: #14532d; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #dc2626; color: #7f1d1d; }
     .feedback {
-      padding: 13px 15px;
-      border-radius: 14px;
-      font-weight: 700;
-      margin-bottom: 16px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.6;
       display: none;
     }
-
-    .feedback.show.ok {
-      display: block;
-      background: var(--ok-bg);
-      color: var(--ok-ink);
-    }
-
-    .feedback.show.err {
-      display: block;
-      background: var(--err-bg);
-      color: var(--err-ink);
-    }
-
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: #14532d; }
+    .feedback.bad { background: var(--bad-bg); color: #7f1d1d; }
     .actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       justify-content: space-between;
-      align-items: center;
-    }
-
-    .actions-group {
-      display: flex;
-      flex-wrap: wrap;
       gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
     }
-
-    button.primary {
-      background: var(--accent);
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
       color: #fff;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .summary-box {
-      text-align: center;
-      padding: 16px 6px;
-    }
-
-    .trophy {
-      font-size: 3.2rem;
-      margin-bottom: 6px;
-    }
-
-    .summary-title {
-      margin: 0 0 8px;
-      font-size: 1.6rem;
-      color: var(--accent);
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 0;
-      text-align: center;
-      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 999px;
       font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
     }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <canvas id="confettiCanvas"></canvas>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>أهل القرآن</h1>
+        <p id="welcomeText">أهلاً بك في مسابقة القرآن الكريم</p>
+      </div>
+      <div class="stats">
+        <span class="pill stars" id="starsBadge">⭐ 0 نجمة</span>
+        <span class="pill" id="streakBadge">🔥 سلسلة: 0</span>
+        <button class="btn-soft" id="soundBtn" type="button">🔊 الصوت مفعّل</button>
+      </div>
+    </header>
 
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#">أهل القرآن</a>
-      <button id="soundToggle" type="button">🔊 الصوت مفعّل</button>
+    <div class="player-bar">
+      <input id="playerNameInput" type="text" maxlength="24" placeholder="اكتب اسم اللاعب (مثلاً: عائشة)" />
+      <button class="btn-primary" id="saveNameBtn" type="button">حفظ الاسم</button>
+      <button class="btn-danger" id="resetBtn" type="button">تصفير النجوم</button>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <span class="badge">ألعاب ومسابقات تفاعلية</span>
-      <h1>تحدّي أبطال القرآن</h1>
-      <p class="subtitle">اختر الإجابة الصحيحة واجمع النجوم — مع تصفيق واحتفال لكل إجابة صحيحة!</p>
-    </section>
+    <div class="filters" id="filtersBar">
+      <button class="filter-btn active" data-cat="all" type="button">الكل (100)</button>
+      <button class="filter-btn" data-cat="verse" type="button">إكمال آية</button>
+      <button class="filter-btn" data-cat="facts" type="button">أرقام وحقائق</button>
+      <button class="filter-btn" data-cat="surahs" type="button">سور ومواضيع</button>
+      <button class="filter-btn" data-cat="stories" type="button">قصص وأنبياء</button>
+    </div>
 
-    <section class="game-card" aria-label="مسابقة الأطفال">
-      <div class="hud">
-        <div class="stats">
-          <span id="qCounter" class="pill">السؤال 1 / 6</span>
-          <span id="scorePill" class="pill">⭐ النقاط: 0</span>
-          <span id="streakPill" class="pill gold">🔥 سلسلة: 0</span>
-        </div>
-        <button id="restartBtn" type="button">إعادة اللعب</button>
-      </div>
+    <div class="meta-row">
+      <span id="qCounter">السؤال 1</span>
+      <span id="bankInfo">بنك الأسئلة: 100 سؤال</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
 
-      <div class="progress-wrap">
-        <div id="progressBar" class="progress-bar"></div>
-      </div>
-
-      <div id="playArea">
-        <span id="categoryTag" class="category-tag"></span>
-        <h2 id="questionText" class="question-text"></h2>
-        <div id="optionsBox" class="options"></div>
-        <div id="feedbackBox" class="feedback" role="status" aria-live="polite"></div>
-        <div class="actions">
-          <div class="actions-group">
-            <button id="nextBtn" class="primary" type="button" disabled>السؤال التالي</button>
-          </div>
-          <span id="hintNote" style="color: var(--muted); font-size: 0.9rem;">اختر إجابة واحدة</span>
-        </div>
-      </div>
-
-      <div id="summaryArea" class="summary-box" style="display: none;">
-        <div class="trophy">🏆</div>
-        <h2 id="summaryTitle" class="summary-title">أحسنت يا بطل!</h2>
-        <p id="summaryText" class="subtitle" style="margin-bottom: 18px;"></p>
-        <button id="playAgainBtn" class="primary" type="button">العب مرة أخرى</button>
+    <section class="q-card">
+      <span class="q-type" id="qType">تصنيف</span>
+      <div class="verse-box" id="verseBox" style="display:none;"></div>
+      <h2 class="q-text" id="qText">جاري التحميل...</h2>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <div class="actions">
+        <button class="btn-soft" id="shuffleBtn" type="button">🔀 خلط جديد</button>
+        <button class="btn-primary" id="nextBtn" type="button" disabled>السؤال التالي ←</button>
       </div>
     </section>
-  </main>
+  </div>
 
-  <footer>
-    <div class="container">أهل القرآن — مسابقات ممتعة للصغار</div>
-  </footer>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const quizData = [
-      {
-        cat: "معلومات قرآنية",
-        q: "ما هي أول سورة في القرآن الكريم؟",
-        options: ["سورة البقرة", "سورة الفاتحة", "سورة الناس"],
-        answer: 1,
-        note: "سورة الفاتحة هي فاتحة الكتاب ونقرأها في كل ركعة."
-      },
-      {
-        cat: "أرقام وحقائق",
-        q: "كم عدد سور القرآن الكريم؟",
-        options: ["114 سورة", "100 سورة", "120 سورة"],
-        answer: 0,
-        note: "القرآن الكريم يتكون من 114 سورة."
-      },
-      {
-        cat: "قصص الأنبياء",
-        q: "من هو النبي الذي ابتلعه الحوت ثم نجّاه الله؟",
-        options: ["سيدنا موسى عليه السلام", "سيدنا يونس عليه السلام", "سيدنا نوح عليه السلام"],
-        answer: 1,
-        note: "سيدنا يونس عليه السلام سبّح ربه فنجّاه الله."
-      },
-      {
-        cat: "أخلاق وآداب",
-        q: "ماذا نقول عندما نبدأ الطعام أو الشراب؟",
-        options: ["الحمد لله", "بسم الله", "سبحان الله"],
-        answer: 1,
-        note: "نقول بسم الله لنبارك طعامنا."
-      },
-      {
-        cat: "السور القصار",
-        q: "بأي سورة نختم القرآن الكريم؟",
-        options: ["سورة الفلق", "سورة الإخلاص", "سورة الناس"],
-        answer: 2,
-        note: "نختم المصحف الشريف بسورة الناس."
-      },
-      {
-        cat: "تدبر",
-        q: "ما معنى «قُلْ هُوَ اللَّهُ أَحَدٌ»؟",
-        options: ["الله واحد لا شريك له", "الله خالق السماء فقط", "الله قريب في النهار فقط"],
-        answer: 0,
-        note: "توحيد الله تعالى وأنه واحد أحد."
-      }
+    const STORAGE_KEY = "ahl_quran_save_v1";
+
+    const VERSE_BANK = [
+      { verse: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ * الرَّحْمَٰنِ الرَّحِيمِ * ...", q: "أكمل الآية التالية من سورة الفاتحة:", opts: ["مَالِكِ يَوْمِ الدِّينِ", "إِيَّاكَ نَعْبُدُ", "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "قُلْ هُوَ اللَّهُ أَحَدٌ"], ans: 0, note: "الفاتحة (4): ﴿مَالِكِ يَوْمِ الدِّينِ﴾." },
+      { verse: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ ...", q: "أكمل الآية من سورة الفاتحة:", opts: ["نَسْتَعِينُ", "نَسْتَغْفِرُ", "نُطِيعُ", "نَعْبُدُ"], ans: 0, note: "الفاتحة (5): ﴿إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ﴾." },
+      { verse: "قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * ...", q: "أكمل سورة الإخلاص:", opts: ["وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", "مَا وَدَّعَكَ رَبُّكَ", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "لَا أَعْبُدُ مَا تَعْبُدُونَ"], ans: 0, note: "الإخلاص (4): ﴿وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾." },
+      { verse: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِنْ شَرِّ مَا خَلَقَ * ...", q: "أكمل سورة الفلق:", opts: ["وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ", "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "تَبَّتْ يَدَا أَبِي لَهَبٍ", "إِذَا جَاءَ نَصْرُ اللَّهِ"], ans: 0, note: "الفلق (3): ﴿وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ﴾." },
+      { verse: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * ...", q: "أكمل سورة الناس:", opts: ["إِلَٰهِ النَّاسِ", "رَبِّ الْفَلَقِ", "سَمِيعِ الْعَلِيمِ", "خَيْرِ الْفَاتِحِينَ"], ans: 0, note: "الناس (3): ﴿إِلَٰهِ النَّاسِ﴾." },
+      { verse: "وَالْعَصْرِ * إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ * ...", q: "أكمل سورة العصر:", opts: ["إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ", "فَسَبِّحْ بِحَمْدِ رَبِّكَ", "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ", "وَالضُّحَى"], ans: 0, note: "العصر (3): ﴿إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ﴾." },
+      { verse: "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ * فَصَلِّ لِرَبِّكَ ...", q: "أكمل سورة الكوثر:", opts: ["وَانْحَرْ", "وَاسْجُدْ", "وَاسْتَغْفِرْ", "وَتَبَّرْ"], ans: 0, note: "الكوثر (2): ﴿فَصَلِّ لِرَبِّكَ وَانْحَرْ﴾." },
+      { verse: "لِإِيلَافِ قُرَيْشٍ * إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ * ...", q: "أكمل سورة قريش:", opts: ["فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "وَيْلٌ لِكُلِّ هُمَزَةٍ", "أَلَمْ تَرَ كَيْفَ فَعَلَ"], ans: 0, note: "قريش (3): ﴿فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ﴾." },
+      { verse: "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ * وَوَضَعْنَا عَنْكَ وِزْرَكَ * ...", q: "أكمل سورة الشرح:", opts: ["الَّذِي أَنْقَضَ ظَهْرَكَ", "وَرَفَعْنَا لَكَ ذِكْرَكَ", "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "كلاهما صحيح"], ans: 0, note: "الشرح (3): ﴿الَّذِي أَنْقَضَ ظَهْرَكَ﴾." },
+      { verse: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * ...", q: "أكمل الآية من سورة الشرح:", opts: ["إِنَّ مَعَ الْعُسْرِ يُسْرًا", "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "وَاللَّهُ غَفُورٌ رَحِيمٌ", "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا"], ans: 0, note: "الشرح (6): ﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾." },
+      { verse: "وَالضُّحَى * وَاللَّيْلِ إِذَا سَجَى * ...", q: "أكمل سورة الضحى:", opts: ["مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "وَلَلْآخِرَةُ خَيْرٌ لَكَ", "أَلَمْ يَجِدْكَ يَتِيمًا", "فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ"], ans: 0, note: "الضحى (3): ﴿مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ﴾." },
+      { verse: "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ * ...", q: "أكمل سورة النصر:", opts: ["وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا", "فَسَبِّحْ بِحَمْدِ رَبِّكَ", "إِنَّهُ كَانَ تَوَّابًا", "تَبَّتْ يَدَا أَبِي لَهَبٍ"], ans: 0, note: "النصر (2)." },
+      { verse: "وَالتِّينِ وَالزَّيْتُونِ * وَطُورِ سِينِينَ * ...", q: "أكمل سورة التين:", opts: ["وَهَٰذَا الْبَلَدِ الْأَمِينِ", "لَقَدْ خَلَقْنَا الْإِنْسَانَ", "أَلَيْسَ اللَّهُ بِأَحْكَمِ الْحَاكِمِينَ", "وَالْعَادِيَاتِ ضَبْحًا"], ans: 0, note: "التين (3): ﴿وَهَٰذَا الْبَلَدِ الْأَمِينِ﴾." },
+      { verse: "إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ * ...", q: "أكمل سورة القدر:", opts: ["وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ", "سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ", "تَنَزَّلُ الْمَلَائِكَةُ"], ans: 0, note: "القدر (2)." },
+      { verse: "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ ...", q: "أكمل الآية من سورة القدر:", opts: ["أَلْفِ شَهْرٍ", "مِائَةِ عَامٍ", "عَشْرِ لَيَالٍ", "يَوْمِ عَرَفَةَ"], ans: 0, note: "القدر (3): ﴿لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ﴾." },
+      { verse: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً ...", q: "أكمل الدعاء القرآني (البقرة 201):", opts: ["وَقِنَا عَذَابَ النَّارِ", "وَارْحَمْنَا أَنْتَ مَوْلَانَا", "وَاغْفِرْ لَنَا ذُنُوبَنَا", "وَاجْعَلْنَا مِنَ الشَّاكِرِينَ"], ans: 0, note: "البقرة (201): ﴿وَقِنَا عَذَابَ النَّارِ﴾." },
+      { verse: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا ...", q: "أكمل الدعاء (آل عمران 8):", opts: ["وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً", "إِنَّكَ أَنْتَ الْوَهَّابُ", "رَبَّنَا اغْفِرْ لَنَا", "أَنْتَ وَلِيُّنَا"], ans: 0, note: "آل عمران (8)." },
+      { verse: "وَقُلْ رَبِّ زِدْنِي ...", q: "أكمل الآية (طه 114):", opts: ["عِلْمًا", "نُورًا", "حِكْمَةً", "رِزْقًا"], ans: 0, note: "طه (114): ﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾." },
+      { verse: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ ...", q: "أكمل بداية آية الكرسي:", opts: ["الْقَيُّومُ", "الْعَلِيمُ", "الْحَكِيمُ", "الْقَدِيرُ"], ans: 0, note: "البقرة (255): ﴿الْحَيُّ الْقَيُّومُ﴾." },
+      { verse: "سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى ...", q: "أكمل بداية سورة الإسراء:", opts: ["الْمَسْجِدِ الْأَقْصَى", "الْمَسْجِدِ النَّبَوِيِّ", "جَبَلِ الطُّورِ", "مَكَّةَ الْمُكَرَّمَةِ"], ans: 0, note: "الإسراء (1): ﴿إِلَى الْمَسْجِدِ الْأَقْصَى﴾." },
+      { verse: "إِنَّ اللَّهَ مَعَ ...", q: "أكمل الآية الكريمة:", opts: ["الصَّابِرِينَ", "الْمُحْسِنِينَ", "الشَّاكِرِينَ", "الذَّاكِرِينَ"], ans: 0, note: "تتكرر في القرآن مثل البقرة (153)." },
+      { verse: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي ...", q: "أكمل الآية (البقرة 152):", opts: ["وَلَا تَكْفُرُونِ", "وَلَا تَقْنَطُوا", "وَلَا تَهِنُوا", "وَلَا تَحْزَنُوا"], ans: 0, note: "البقرة (152)." },
+      { verse: "وَقُولُوا لِلنَّاسِ ...", q: "أكمل الآية (البقرة 83):", opts: ["حُسْنًا", "خَيْرًا", "صِدْقًا", "عَدْلًا"], ans: 0, note: "البقرة (83): ﴿وَقُولُوا لِلنَّاسِ حُسْنًا﴾." },
+      { verse: "إِنَّ مَعَ الْعُسْرِ يُسْرًا (25 سؤال إكمال آيات)", q: "أكمل: ﴿وَاعْبُدْ رَبَّكَ حَتَّىٰ يَأْتِيَكَ ...﴾", opts: ["الْيَقِينُ", "الْفَجْرُ", "الْوَعْدُ", "النَّصْرُ"], ans: 0, note: "الحجر (99)." },
+      { verse: "﴿رَبِّ اشْرَحْ لِي صَدْرِي * وَيَسِّرْ لِي ...﴾", q: "أكمل دعاء موسى عليه السلام:", opts: ["أَمْرِي", "قَلْبِي", "دَرْبِي", "سَعْيِي"], ans: 0, note: "طه (26)." }
     ];
 
-    let index = 0;
-    let score = 0;
-    let streak = 0;
-    let answered = false;
-    let soundEnabled = true;
+    const FACTS_BANK = [
+      { cat: "facts", q: "كم عدد سور القرآن الكريم؟", opts: ["114 سورة", "100 سورة", "120 سورة", "99 سورة"], ans: 0, note: "القرآن الكريم يتكون من 114 سورة." },
+      { cat: "facts", q: "كم عدد أجزاء القرآن الكريم؟", opts: ["30 جزءاً", "20 جزءاً", "40 جزءاً", "15 جزءاً"], ans: 0, note: "يُقسّم القرآن إلى 30 جزءاً." },
+      { cat: "facts", q: "ما أطول سورة في القرآن الكريم؟", opts: ["سورة البقرة", "سورة آل عمران", "سورة النساء", "سورة المائدة"], ans: 0, note: "سورة البقرة هي أطول سور القرآن." },
+      { cat: "facts", q: "ما أقصر سورة في القرآن الكريم؟", opts: ["سورة الكوثر", "سورة الإخلاص", "سورة الفلق", "سورة الناس"], ans: 0, note: "سورة الكوثر أقصر سورة (3 آيات)." },
+      { cat: "facts", q: "ما أول سورة في ترتيب المصحف؟", opts: ["سورة الفاتحة", "سورة البقرة", "سورة العلق", "سورة الناس"], ans: 0, note: "تبدأ المصاحف بسورة الفاتحة." },
+      { cat: "facts", q: "ما آخر سورة في ترتيب المصحف؟", opts: ["سورة الناس", "سورة الفلق", "سورة الإخلاص", "سورة المسد"], ans: 0, note: "تُختتم المصاحف بسورة الناس." },
+      { cat: "facts", q: "كم عدد آيات سورة الفاتحة؟", opts: ["7 آيات", "5 آيات", "6 آيات", "8 آيات"], ans: 0, note: "الفاتحة السبع المثاني تتكون من 7 آيات." },
+      { cat: "facts", q: "كم عدد السور التي تبدأ بـ «قُلْ»؟", opts: ["5 سور", "3 سور", "4 سور", "6 سور"], ans: 0, note: "الجن، الكافرون، الإخلاص، الفلق، الناس." },
+      { cat: "facts", q: "في أي سورة وردت البسملة مرتين؟", opts: ["سورة النمل", "سورة البقرة", "سورة التوبة", "سورة يس"], ans: 0, note: "وردت في أول سورة النمل وفي رسالة سليمان." },
+      { cat: "facts", q: "ما السورة التي لا تبدأ بالبسملة؟", opts: ["سورة التوبة", "سورة الأنفال", "سورة هود", "سورة يونس"], ans: 0, note: "سورة التوبة لا تبدأ بالبسملة." },
+      { cat: "facts", q: "كم عدد أحزاب القرآن الكريم؟", opts: ["60 حزباً", "30 حزباً", "45 حزباً", "90 حزباً"], ans: 0, note: "كل جزء يحتوي على حزبين (30 × 2 = 60)." },
+      { cat: "facts", q: "كم عدد السجدات التلاوة المشهورة في المصحف؟", opts: ["15 سجدة", "10 سجدات", "12 سجدة", "20 سجدة"], ans: 0, note: "المشهور في رواية حفص 15 سجدة تلاوة." },
+      { cat: "facts", q: "ما السورة التي تُسمّى «قلب القرآن»؟", opts: ["سورة يس", "سورة الملك", "سورة الرحمن", "سورة الكهف"], ans: 0, note: "ورد في أحاديث اشتهرت بها سورة يس." },
+      { cat: "facts", q: "ما السورة التي تعدل ثلث القرآن؟", opts: ["سورة الإخلاص", "سورة الفاتحة", "سورة الكوثر", "سورة العصر"], ans: 0, note: "سورة الإخلاص تعدل ثلث القرآن." },
+      { cat: "facts", q: "كم عدد السور المبدوءة بـ «تبارك»؟", opts: ["سورتان", "سورة واحدة", "3 سور", "4 سور"], ans: 0, note: "الملك والفرقان." },
+      { cat: "facts", q: "ما السورة التي تُسمّى «عروس القرآن»؟", opts: ["سورة الرحمن", "سورة الواقعة", "سورة النبأ", "سورة الذاريات"], ans: 0, note: "اشتهرت سورة الرحمن بهذا اللقب." },
+      { cat: "facts", q: "في أي شهر أُنزل القرآن الكريم؟", opts: ["رمضان", "شوال", "محرم", "رجب"], ans: 0, note: "﴿شَهْرُ رَمَضَانَ الَّذِي أُنْزِلَ فِيهِ الْقُرْآنُ﴾." },
+      { cat: "facts", q: "كم عدد حروف «الم» تُعد كآية في بداية البقرة؟", opts: ["آية واحدة", "آيتان", "3 آيات", "ليست آية"], ans: 0, note: "﴿الم﴾ هي الآية الأولى من سورة البقرة." },
+      { cat: "facts", q: "ما السورة التي ذكر فيها اسم الله تعالى في كل آية؟", opts: ["سورة المجادلة", "سورة الإخلاص", "سورة الفاتحة", "سورة العلق"], ans: 0, note: "تُعرف سورة المجادلة بذلك." },
+      { cat: "facts", q: "كم عدد السور التي سُمّيت بأسماء أنبياء (بشكل مباشر)؟", opts: ["6 سور", "3 سور", "4 سور", "8 سور"], ans: 0, note: "يونس، هود، يوسف، إبراهيم، محمد، نوح." },
+      { cat: "facts", q: "ما السورة التي فيها آية الكرسي؟", opts: ["سورة البقرة", "سورة آل عمران", "سورة النساء", "سورة المائدة"], ans: 0, note: "آية الكرسي في سورة البقرة (255)." },
+      { cat: "facts", q: "كم مرة ذُكر «رمضان» في القرآن الكريم؟", opts: ["مرة واحدة", "مرتان", "3 مرات", "5 مرات"], ans: 0, note: "ذُكر مرة واحدة في سورة البقرة." },
+      { cat: "facts", q: "ما السورة التي تبدأ بـ «الحمد لله»؟", opts: ["الفاتحة والأنعام والكهف وسبأ وفاطر", "الفاتحة فقط", "البقرة والمائدة", "يس والرحمن"], ans: 0, note: "خمس سور تبدأ بالحمد لله." },
+      { cat: "facts", q: "ما اسم السورة التي تتحدث عن النمل؟", opts: ["سورة النمل", "سورة النحل", "سورة العنكبوت", "سورة البقرة"], ans: 0, note: "سورة النمل مكية." },
+      { cat: "facts", q: "ما اسم السورة التي تتحدث عن النحل؟", opts: ["سورة النحل", "سورة النمل", "سورة الفيل", "سورة القمر"], ans: 0, note: "سورة النحل وتُسمّى سورة النعم." }
+    ];
 
-    const qCounter = document.getElementById("qCounter");
-    const scorePill = document.getElementById("scorePill");
-    const streakPill = document.getElementById("streakPill");
-    const progressBar = document.getElementById("progressBar");
-    const categoryTag = document.getElementById("categoryTag");
-    const questionText = document.getElementById("questionText");
-    const optionsBox = document.getElementById("optionsBox");
-    const feedbackBox = document.getElementById("feedbackBox");
-    const nextBtn = document.getElementById("nextBtn");
-    const playArea = document.getElementById("playArea");
-    const summaryArea = document.getElementById("summaryArea");
-    const soundToggle = document.getElementById("soundToggle");
-
-    // صوت تصفيق احتفالي عبر Web Audio API
-    let audioCtx = null;
-    function playApplaudSound() {
-      if (!soundEnabled) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      const now = audioCtx.currentTime;
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
-
-      // عدة نبضات تصفيق متتابعة
-      const clapTimes = [0, 0.08, 0.16, 0.23, 0.3, 0.38, 0.46, 0.55, 0.65];
-      clapTimes.forEach((offset, idx) => {
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          const env = Math.pow(1 - i / bufferSize, 2.6);
-          data[i] = (Math.random() * 2 - 1) * env;
-        }
-
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1400 + (idx % 3) * 280;
-        filter.Q.value = 0.9;
-
-        const gain = audioCtx.createGain();
-        const strength = idx === clapTimes.length - 1 ? 0.55 : 0.36;
-        gain.gain.setValueAtTime(strength, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        noise.start(now + offset);
-        noise.stop(now + offset + 0.1);
-      });
-    }
-
-    function playWrongSound() {
-      if (!soundEnabled) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(240, now);
-      osc.frequency.linearRampToValueAtTime(175, now + 0.22);
-
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    }
-
-    // مطر احتفالي ينزل من أعلى الشاشة
-    const canvas = document.getElementById("confettiCanvas");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let animId = null;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    function launchConfetti() {
-      const colors = ["#1b6b52", "#39a682", "#f4be4a", "#ff6b6b", "#4ea8de", "#c77dff"];
-      const count = 95;
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * 140,
-          w: 7 + Math.random() * 8,
-          h: 5 + Math.random() * 6,
-          vy: 2.5 + Math.random() * 4.5,
-          vx: (Math.random() - 0.5) * 2.5,
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.22,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1
-        });
-      }
-      if (!animId) animateConfetti();
-    }
-
-    function animateConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.y * 0.03) * 0.6;
-        p.rot += p.vRot;
-        if (p.y > canvas.height - 80) p.alpha -= 0.03;
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      });
-
-      particles = particles.filter((p) => p.y < canvas.height + 30 && p.alpha > 0.02);
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(animateConfetti);
-      } else {
-        animId = null;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-
-    function updateHud() {
-      qCounter.textContent = `السؤال ${Math.min(index + 1, quizData.length)} / ${quizData.length}`;
-      scorePill.textContent = `⭐ النقاط: ${score}`;
-      streakPill.textContent = `🔥 سلسلة: ${streak}`;
-      progressBar.style.width = `${(index / quizData.length) * 100}%`;
-    }
-
-    function renderQuestion() {
-      playArea.style.display = "block";
-      summaryArea.style.display = "none";
-      answered = false;
-      nextBtn.disabled = true;
-      nextBtn.textContent = index === quizData.length - 1 ? "عرض النتيجة" : "السؤال التالي";
-
-      const item = quizData[index];
-      updateHud();
-      categoryTag.textContent = item.cat;
-      questionText.textContent = item.q;
-      feedbackBox.className = "feedback";
-      feedbackBox.textContent = "";
-      optionsBox.innerHTML = "";
-
-      item.options.forEach((opt, i) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-btn";
-        btn.innerHTML = `<span>${opt}</span><span>›</span>`;
-        btn.addEventListener("click", () => handleAnswer(i, btn));
-        optionsBox.appendChild(btn);
-      });
-    }
-
-    function handleAnswer(chosen, btn) {
-      if (answered) return;
-      const item = quizData[index];
-      const allBtns = [...optionsBox.querySelectorAll("button")];
-
-      if (chosen === item.answer) {
-        answered = true;
-        streak += 1;
-        score += 10 + (streak > 1 ? 5 : 0);
-        updateHud();
-
-        btn.classList.add("correct");
-        allBtns.forEach((b) => (b.disabled = true));
-
-        feedbackBox.className = "feedback show ok";
-        feedbackBox.textContent = `👏 إجابة صحيحة! ${item.note}`;
-        nextBtn.disabled = false;
-
-        playApplaudSound();
-        launchConfetti();
-      } else {
-        streak = 0;
-        updateHud();
-        btn.classList.add("wrong");
-        btn.disabled = true;
-        feedbackBox.className = "feedback show err";
-        feedbackBox.textContent = "محاولة جميلة! جرّب اختياراً آخر.";
-        playWrongSound();
-      }
-    }
-
-    function showSummary() {
-      progressBar.style.width = "100%";
-      playArea.style.display = "none";
-      summaryArea.style.display = "block";
-      document.getElementById("summaryTitle").textContent =
-        score >= 50 ? "ما شاء الله! بطل ممتاز" : "أحسنت! بداية رائعة";
-      document.getElementById("summaryText").textContent =
-        `جمعت ${score} نقطة في ${quizData.length} أسئلة.`;
-      playApplaudSound();
-      launchConfetti();
-    }
-
-    function resetGame() {
-      index = 0;
-      score = 0;
-      streak = 0;
-      renderQuestion();
-    }
-
-    nextBtn.addEventListener("click", () => {
-      if (!answered) return;
-      if (index < quizData.length - 1) {
-        index += 1;
-        renderQuestion();
-      } else {
-        showSummary();
-      }
-    });
-
-    document.getElementById("restartBtn").addEventListener("click", resetGame);
-    document.getElementById("playAgainBtn").addEventListener("click", resetGame);
-
-    soundToggle.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? "🔊 الصوت مفعّل" : "🔇 الصوت مكتوم";
-    });
-
-    renderQuestion();
-  </script>
-</body>
-</html>
+    const SURAHS_BANK = [
+      { cat: "surahs", q: "ما السورة التي تتحدث عن أصحاب الفيل؟", opts: ["سورة الفيل", "سورة قريش", "سورة الماعون", "سورة العاديات"], ans: 0, note: "سورة الفيل تذكر قصة أصحاب الفيل." },
+      { cat: "surahs", q: "ما السورة التي تُقرأ في كل ركعة من الصلاة؟", opts: ["سورة الفاتحة", "سورة الإخلاص", "سورة الملك", "سورة الكوثر"], ans: 0, note: "لا تصح الصلاة إلا بفاتحة الكتاب." },
+      { cat: "surahs", q: "ما السورة التي تتحدث عن بر الوالدين بـ «ولا تقل لهما أف»؟", opts: ["سورة الإسراء", "سورة لقمان", "سورة النور", "سورة الحجرات"], ans: 0, note: "الإسراء (23)." },
+      { cat: "surahs", q: "ما السورة التي تتحدث عن وصايا لقمان لابنه؟", opts: ["سورة لقمان", "سورة يوسف", "سورة مريم", "سورة طه"], ans: 0, note: "سورة لقمان." },
+      { cat: "surahs", q: "ما السورة التي تُسمّى «المنجية من عذاب القبر»؟", opts: ["سورة الملك", "سورة يس", "سورة الدخان", "سورة الواقعة"], ans: 0, note: "يُستحب قراءة سورة الملك كل ليلة." },
+      { cat: "surahs", q: "ما السورة التي فيها «أحسن القصص»؟", opts: ["سورة يوسف", "سورة الكهف", "سورة القصص", "سورة الأنبياء"], ans: 0, note: "قصة يوسف عليه السلام." },
+      { cat: "surahs", q: "ما السورة التي تذكر أصحاب الكهف؟", opts: ["سورة الكهف", "سورة مريم", "سورة طه", "سورة النور"], ans: 0, note: "سورة الكهف." },
+      {
