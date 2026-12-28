@@ -1,13 +1,314 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>أهل القرآن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --ink: #1f2924;
+      --muted: #5c6b63;
+      --accent: #1b6b52;
+      --accent-soft: #e6f2ed;
+      --border: #e3ddd0;
+      --radius: 18px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121715;
+        --surface: #1a221f;
+        --ink: #eef2ef;
+        --muted: #a6b5ad;
+        --accent: #39a682;
+        --accent-soft: #1d352d;
+        --border: #2a3631;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(860px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .hero {
+      padding: 44px 0 24px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .verse-card {
+      margin: 28px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .verse-text {
+      font-family: "Amiri", Georgia, serif;
+      font-size: clamp(1.65rem, 3.8vw, 2.3rem);
+      line-height: 2.1;
+      text-align: center;
+      margin: 0 0 12px;
+    }
+
+    .verse-meta {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin: 24px 0 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
-  <h1>أهل القرآن</h1>
-  <p>تم نشر الموقع بنجاح.</p>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">أهل القرآن</a>
+      <nav class="nav-links">
+        <a href="#verse">آية اليوم</a>
+        <a href="#sections">الأقسام</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">منصة للقراءة والتدبر</span>
+      <h1>أهل القرآن</h1>
+      <p class="subtitle">مساحة هادئة ومريحة للعين لقراءة القرآن الكريم وتنظيم وردك اليومي بوضوح.</p>
+    </section>
+
+    <section id="verse" class="verse-card" aria-label="آية مختارة">
+      <p id="verseText" class="verse-text">إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ</p>
+      <div id="verseMeta" class="verse-meta">سورة الإسراء — الآية 9</div>
+      <div class="actions">
+        <button id="nextVerse" class="primary" type="button">آية أخرى</button>
+        <button id="copyVerse" type="button">نسخ الآية</button>
+      </div>
+    </section>
+
+    <section id="sections" class="grid">
+      <article class="card">
+        <h2>الورد اليومي</h2>
+        <p>تتبع الصفحات المقروءة وحافظ على استمرارية يومية دون إرهاق.</p>
+      </article>
+      <article class="card">
+        <h2>التفسير والمفردات</h2>
+        <p>إضافة شروحات مختصرة ومعاني الكلمات في صفحات مستقلة لاحقاً.</p>
+      </article>
+      <article class="card">
+        <h2>تلاوات مختارة</h2>
+        <p>ربط المقاطع الصوتية لقراء متعددين مع واجهة بسيطة وسريعة.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">أهل القرآن — مشروع مفتوح للتطوير المستمر</div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">تم نسخ الآية</div>
+
+  <script>
+    const verses = [
+      { text: "إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ", meta: "سورة الإسراء — الآية 9" },
+      { text: "وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا", meta: "سورة المزمل — الآية 4" },
+      { text: "كِتَابٌ أَنزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِّيَدَّبَّرُوا آيَاتِهِ", meta: "سورة ص — الآية 29" },
+      { text: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", meta: "سورة البقرة — الآية 152" }
+    ];
+
+    let index = 0;
+    const verseText = document.getElementById("verseText");
+    const verseMeta = document.getElementById("verseMeta");
+    const toast = document.getElementById("toast");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.getElementById("nextVerse").addEventListener("click", () => {
+      index = (index + 1) % verses.length;
+      verseText.textContent = verses[index].text;
+      verseMeta.textContent = verses[index].meta;
+    });
+
+    document.getElementById("copyVerse").addEventListener("click", async () => {
+      const payload = `${verseText.textContent} (${verseMeta.textContent})`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        showToast("تم نسخ الآية");
+      } catch {
+        showToast("تعذر النسخ التلقائي");
+      }
+    });
+  </script>
 </body>
 </html>
