@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>أهل القرآن</title>
+  <title>أهل القرآن — ألعاب ومسابقات الأطفال</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f6f3ec;
@@ -15,8 +15,13 @@
       --muted: #5c6b63;
       --accent: #1b6b52;
       --accent-soft: #e6f2ed;
+      --gold: #d99b1e;
       --border: #e3ddd0;
-      --radius: 18px;
+      --ok-bg: #e7f6ee;
+      --ok-ink: #15663d;
+      --err-bg: #fdecec;
+      --err-ink: #9c2424;
+      --radius: 20px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -27,21 +32,34 @@
         --muted: #a6b5ad;
         --accent: #39a682;
         --accent-soft: #1d352d;
+        --gold: #f4be4a;
         --border: #2a3631;
+        --ok-bg: #183526;
+        --ok-ink: #6ee7a8;
+        --err-bg: #3a1d20;
+        --err-ink: #fca5a5;
       }
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: "Tajawal", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.8;
+      line-height: 1.75;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
     }
 
     .container {
@@ -53,43 +71,29 @@
       position: sticky;
       top: 0;
       backdrop-filter: blur(10px);
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
       border-bottom: 1px solid var(--border);
-      z-index: 10;
+      z-index: 20;
     }
 
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 0;
-      gap: 12px;
+      padding: 12px 0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 1.2rem;
       color: var(--accent);
       text-decoration: none;
     }
 
-    .nav-links {
-      display: flex;
-      gap: 16px;
-      font-size: 0.95rem;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    .nav-links a:hover {
-      color: var(--ink);
-    }
-
     .hero {
-      padding: 44px 0 24px;
+      padding: 30px 0 12px;
       text-align: center;
     }
 
@@ -99,216 +103,567 @@
       color: var(--accent);
       padding: 5px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.9rem, 4vw, 2.7rem);
-      line-height: 1.3;
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 4.2vw, 2.5rem);
+      line-height: 1.25;
     }
 
     .subtitle {
       margin: 0 auto;
       max-width: 560px;
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
 
-    .verse-card {
-      margin: 28px 0;
+    .game-card {
+      margin: 20px 0 42px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
     }
 
-    .verse-text {
-      font-family: "Amiri", Georgia, serif;
-      font-size: clamp(1.65rem, 3.8vw, 2.3rem);
-      line-height: 2.1;
-      text-align: center;
-      margin: 0 0 12px;
-    }
-
-    .verse-meta {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-    }
-
-    .actions {
+    .hud {
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .pill.gold {
+      background: color-mix(in srgb, var(--gold) 18%, transparent);
+      color: var(--gold);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: clamp(1.2rem, 3vw, 1.5rem);
+      font-weight: 800;
+      margin: 0 0 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 11px;
+      margin-bottom: 16px;
     }
 
     button {
       font-family: inherit;
-      font-size: 0.95rem;
-      padding: 10px 18px;
-      border-radius: 12px;
+      font-size: 1rem;
+      padding: 12px 18px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-ink);
+      animation: pop 0.32s ease;
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: var(--err-ink);
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .feedback.show.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .feedback.show.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err-ink);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     button.primary {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
-      font-weight: 500;
+      font-weight: 700;
     }
 
-    button:active {
-      transform: scale(0.98);
+    .summary-box {
+      text-align: center;
+      padding: 16px 6px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin: 24px 0 48px;
+    .trophy {
+      font-size: 3.2rem;
+      margin-bottom: 6px;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    .card h2 {
+    .summary-title {
       margin: 0 0 8px;
-      font-size: 1.1rem;
+      font-size: 1.6rem;
       color: var(--accent);
-    }
-
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
     }
 
     footer {
       border-top: 1px solid var(--border);
-      padding: 22px 0;
+      padding: 20px 0;
       text-align: center;
       color: var(--muted);
       font-size: 0.9rem;
     }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--ink);
-      color: var(--bg);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <header>
     <div class="container nav">
       <a class="brand" href="#">أهل القرآن</a>
-      <nav class="nav-links">
-        <a href="#verse">آية اليوم</a>
-        <a href="#sections">الأقسام</a>
-      </nav>
+      <button id="soundToggle" type="button">🔊 الصوت مفعّل</button>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="badge">منصة للقراءة والتدبر</span>
-      <h1>أهل القرآن</h1>
-      <p class="subtitle">مساحة هادئة ومريحة للعين لقراءة القرآن الكريم وتنظيم وردك اليومي بوضوح.</p>
+      <span class="badge">ألعاب ومسابقات تفاعلية</span>
+      <h1>تحدّي أبطال القرآن</h1>
+      <p class="subtitle">اختر الإجابة الصحيحة واجمع النجوم — مع تصفيق واحتفال لكل إجابة صحيحة!</p>
     </section>
 
-    <section id="verse" class="verse-card" aria-label="آية مختارة">
-      <p id="verseText" class="verse-text">إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ</p>
-      <div id="verseMeta" class="verse-meta">سورة الإسراء — الآية 9</div>
-      <div class="actions">
-        <button id="nextVerse" class="primary" type="button">آية أخرى</button>
-        <button id="copyVerse" type="button">نسخ الآية</button>
+    <section class="game-card" aria-label="مسابقة الأطفال">
+      <div class="hud">
+        <div class="stats">
+          <span id="qCounter" class="pill">السؤال 1 / 6</span>
+          <span id="scorePill" class="pill">⭐ النقاط: 0</span>
+          <span id="streakPill" class="pill gold">🔥 سلسلة: 0</span>
+        </div>
+        <button id="restartBtn" type="button">إعادة اللعب</button>
       </div>
-    </section>
 
-    <section id="sections" class="grid">
-      <article class="card">
-        <h2>الورد اليومي</h2>
-        <p>تتبع الصفحات المقروءة وحافظ على استمرارية يومية دون إرهاق.</p>
-      </article>
-      <article class="card">
-        <h2>التفسير والمفردات</h2>
-        <p>إضافة شروحات مختصرة ومعاني الكلمات في صفحات مستقلة لاحقاً.</p>
-      </article>
-      <article class="card">
-        <h2>تلاوات مختارة</h2>
-        <p>ربط المقاطع الصوتية لقراء متعددين مع واجهة بسيطة وسريعة.</p>
-      </article>
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="playArea">
+        <span id="categoryTag" class="category-tag"></span>
+        <h2 id="questionText" class="question-text"></h2>
+        <div id="optionsBox" class="options"></div>
+        <div id="feedbackBox" class="feedback" role="status" aria-live="polite"></div>
+        <div class="actions">
+          <div class="actions-group">
+            <button id="nextBtn" class="primary" type="button" disabled>السؤال التالي</button>
+          </div>
+          <span id="hintNote" style="color: var(--muted); font-size: 0.9rem;">اختر إجابة واحدة</span>
+        </div>
+      </div>
+
+      <div id="summaryArea" class="summary-box" style="display: none;">
+        <div class="trophy">🏆</div>
+        <h2 id="summaryTitle" class="summary-title">أحسنت يا بطل!</h2>
+        <p id="summaryText" class="subtitle" style="margin-bottom: 18px;"></p>
+        <button id="playAgainBtn" class="primary" type="button">العب مرة أخرى</button>
+      </div>
     </section>
   </main>
 
   <footer>
-    <div class="container">أهل القرآن — مشروع مفتوح للتطوير المستمر</div>
+    <div class="container">أهل القرآن — مسابقات ممتعة للصغار</div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">تم نسخ الآية</div>
-
   <script>
-    const verses = [
-      { text: "إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ", meta: "سورة الإسراء — الآية 9" },
-      { text: "وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا", meta: "سورة المزمل — الآية 4" },
-      { text: "كِتَابٌ أَنزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِّيَدَّبَّرُوا آيَاتِهِ", meta: "سورة ص — الآية 29" },
-      { text: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", meta: "سورة البقرة — الآية 152" }
+    const quizData = [
+      {
+        cat: "معلومات قرآنية",
+        q: "ما هي أول سورة في القرآن الكريم؟",
+        options: ["سورة البقرة", "سورة الفاتحة", "سورة الناس"],
+        answer: 1,
+        note: "سورة الفاتحة هي فاتحة الكتاب ونقرأها في كل ركعة."
+      },
+      {
+        cat: "أرقام وحقائق",
+        q: "كم عدد سور القرآن الكريم؟",
+        options: ["114 سورة", "100 سورة", "120 سورة"],
+        answer: 0,
+        note: "القرآن الكريم يتكون من 114 سورة."
+      },
+      {
+        cat: "قصص الأنبياء",
+        q: "من هو النبي الذي ابتلعه الحوت ثم نجّاه الله؟",
+        options: ["سيدنا موسى عليه السلام", "سيدنا يونس عليه السلام", "سيدنا نوح عليه السلام"],
+        answer: 1,
+        note: "سيدنا يونس عليه السلام سبّح ربه فنجّاه الله."
+      },
+      {
+        cat: "أخلاق وآداب",
+        q: "ماذا نقول عندما نبدأ الطعام أو الشراب؟",
+        options: ["الحمد لله", "بسم الله", "سبحان الله"],
+        answer: 1,
+        note: "نقول بسم الله لنبارك طعامنا."
+      },
+      {
+        cat: "السور القصار",
+        q: "بأي سورة نختم القرآن الكريم؟",
+        options: ["سورة الفلق", "سورة الإخلاص", "سورة الناس"],
+        answer: 2,
+        note: "نختم المصحف الشريف بسورة الناس."
+      },
+      {
+        cat: "تدبر",
+        q: "ما معنى «قُلْ هُوَ اللَّهُ أَحَدٌ»؟",
+        options: ["الله واحد لا شريك له", "الله خالق السماء فقط", "الله قريب في النهار فقط"],
+        answer: 0,
+        note: "توحيد الله تعالى وأنه واحد أحد."
+      }
     ];
 
     let index = 0;
-    const verseText = document.getElementById("verseText");
-    const verseMeta = document.getElementById("verseMeta");
-    const toast = document.getElementById("toast");
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+    let soundEnabled = true;
 
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1800);
+    const qCounter = document.getElementById("qCounter");
+    const scorePill = document.getElementById("scorePill");
+    const streakPill = document.getElementById("streakPill");
+    const progressBar = document.getElementById("progressBar");
+    const categoryTag = document.getElementById("categoryTag");
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("optionsBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const playArea = document.getElementById("playArea");
+    const summaryArea = document.getElementById("summaryArea");
+    const soundToggle = document.getElementById("soundToggle");
+
+    // صوت تصفيق احتفالي عبر Web Audio API
+    let audioCtx = null;
+    function playApplaudSound() {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+
+      // عدة نبضات تصفيق متتابعة
+      const clapTimes = [0, 0.08, 0.16, 0.23, 0.3, 0.38, 0.46, 0.55, 0.65];
+      clapTimes.forEach((offset, idx) => {
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.pow(1 - i / bufferSize, 2.6);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1400 + (idx % 3) * 280;
+        filter.Q.value = 0.9;
+
+        const gain = audioCtx.createGain();
+        const strength = idx === clapTimes.length - 1 ? 0.55 : 0.36;
+        gain.gain.setValueAtTime(strength, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        noise.start(now + offset);
+        noise.stop(now + offset + 0.1);
+      });
     }
 
-    document.getElementById("nextVerse").addEventListener("click", () => {
-      index = (index + 1) % verses.length;
-      verseText.textContent = verses[index].text;
-      verseMeta.textContent = verses[index].meta;
-    });
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
 
-    document.getElementById("copyVerse").addEventListener("click", async () => {
-      const payload = `${verseText.textContent} (${verseMeta.textContent})`;
-      try {
-        await navigator.clipboard.writeText(payload);
-        showToast("تم نسخ الآية");
-      } catch {
-        showToast("تعذر النسخ التلقائي");
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(175, now + 0.22);
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    // مطر احتفالي ينزل من أعلى الشاشة
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#1b6b52", "#39a682", "#f4be4a", "#ff6b6b", "#4ea8de", "#c77dff"];
+      const count = 95;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 8,
+          h: 5 + Math.random() * 6,
+          vy: 2.5 + Math.random() * 4.5,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.y * 0.03) * 0.6;
+        p.rot += p.vRot;
+        if (p.y > canvas.height - 80) p.alpha -= 0.03;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      particles = particles.filter((p) => p.y < canvas.height + 30 && p.alpha > 0.02);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function updateHud() {
+      qCounter.textContent = `السؤال ${Math.min(index + 1, quizData.length)} / ${quizData.length}`;
+      scorePill.textContent = `⭐ النقاط: ${score}`;
+      streakPill.textContent = `🔥 سلسلة: ${streak}`;
+      progressBar.style.width = `${(index / quizData.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      playArea.style.display = "block";
+      summaryArea.style.display = "none";
+      answered = false;
+      nextBtn.disabled = true;
+      nextBtn.textContent = index === quizData.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+
+      const item = quizData[index];
+      updateHud();
+      categoryTag.textContent = item.cat;
+      questionText.textContent = item.q;
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+      optionsBox.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span>${opt}</span><span>›</span>`;
+        btn.addEventListener("click", () => handleAnswer(i, btn));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(chosen, btn) {
+      if (answered) return;
+      const item = quizData[index];
+      const allBtns = [...optionsBox.querySelectorAll("button")];
+
+      if (chosen === item.answer) {
+        answered = true;
+        streak += 1;
+        score += 10 + (streak > 1 ? 5 : 0);
+        updateHud();
+
+        btn.classList.add("correct");
+        allBtns.forEach((b) => (b.disabled = true));
+
+        feedbackBox.className = "feedback show ok";
+        feedbackBox.textContent = `👏 إجابة صحيحة! ${item.note}`;
+        nextBtn.disabled = false;
+
+        playApplaudSound();
+        launchConfetti();
+      } else {
+        streak = 0;
+        updateHud();
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        feedbackBox.className = "feedback show err";
+        feedbackBox.textContent = "محاولة جميلة! جرّب اختياراً آخر.";
+        playWrongSound();
+      }
+    }
+
+    function showSummary() {
+      progressBar.style.width = "100%";
+      playArea.style.display = "none";
+      summaryArea.style.display = "block";
+      document.getElementById("summaryTitle").textContent =
+        score >= 50 ? "ما شاء الله! بطل ممتاز" : "أحسنت! بداية رائعة";
+      document.getElementById("summaryText").textContent =
+        `جمعت ${score} نقطة في ${quizData.length} أسئلة.`;
+      playApplaudSound();
+      launchConfetti();
+    }
+
+    function resetGame() {
+      index = 0;
+      score = 0;
+      streak = 0;
+      renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (!answered) return;
+      if (index < quizData.length - 1) {
+        index += 1;
+        renderQuestion();
+      } else {
+        showSummary();
       }
     });
+
+    document.getElementById("restartBtn").addEventListener("click", resetGame);
+    document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 الصوت مفعّل" : "🔇 الصوت مكتوم";
+    });
+
+    renderQuestion();
   </script>
 </body>
 </html>
